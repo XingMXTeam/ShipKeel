@@ -39,6 +39,10 @@ jobs:
           test -f scaffolds/plan-execute/dist/domains/build/schemas/plan.schema.json
           test -f scaffolds/plan-execute/dist/domains/gop/pipelines/deployment.pipeline.yaml
           test -f scaffolds/plan-execute/dist/domains/qa/skills/query/spec.md
+          test -f scaffolds/generate-verify-repair/dist/index.js
+          test -f scaffolds/durable-graph/dist/index.js
+          test -f scaffolds/durable-graph/domain/finance/data/metrics.json
+          test -f scaffolds/durable-graph/domain/finance/data/disclosed.json
 
       - name: 冒烟测试 CLI 与离线 E2E
         run: |

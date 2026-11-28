@@ -1,0 +1,34 @@
+{
+  "name": "@shipkeel/durable-graph",
+  "version": "0.1.0",
+  "description": "ShipKeel L3 脚手架：可断点续跑的财报指标状态图（Checkpointer、interrupt、口径数据文件、三模式离线客户端）",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "durable-graph": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "domain",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "tsx src/index.ts --demo",
+    "test": "tsx --test test/*.test.ts",
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "verify": "npm run typecheck && npm test && npm run smoke"
+  },
+  "author": "XingMXTeam",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@langchain/langgraph": "^1.7.5",
+    "@langchain/langgraph-checkpoint-sqlite": "^1.1.1"
+  }
+}

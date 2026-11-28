@@ -1,0 +1,56 @@
+[
+  {
+    "key": "ni_attr",
+    "text": "归属于本行股东的净利润为 1600 百万元。",
+    "source": "利润表 p.42",
+    "structured": { "name": "归属于本行股东的净利润", "value": 1600, "unit": "百万元", "period": "2024年度" }
+  },
+  {
+    "key": "assets_end",
+    "text": "年末资产总额为 130000 百万元。",
+    "source": "资产负债表 p.40",
+    "structured": { "name": "资产总额", "value": 130000, "unit": "百万元", "period": "2024年末" }
+  },
+  {
+    "key": "assets_beg",
+    "text": "年初资产总额为 120000 百万元。",
+    "source": "资产负债表 p.40",
+    "structured": { "name": "资产总额", "value": 120000, "unit": "百万元", "period": "2024年初" }
+  },
+  {
+    "key": "eq_end",
+    "text": "年末归母权益总额为 16000 百万元。",
+    "source": "资产负债表 p.40",
+    "structured": { "name": "归母权益总额", "value": 16000, "unit": "百万元", "period": "2024年末" }
+  },
+  {
+    "key": "eq_beg",
+    "text": "年初归母权益总额为 14000 百万元。",
+    "source": "资产负债表 p.40",
+    "structured": { "name": "归母权益总额", "value": 14000, "unit": "百万元", "period": "2024年初" }
+  },
+  {
+    "key": "other_eq_end",
+    "text": "年末其他权益工具为 6000 百万元。",
+    "source": "资产负债表 p.41",
+    "structured": { "name": "其他权益工具", "value": 6000, "unit": "百万元", "period": "2024年末" }
+  },
+  {
+    "key": "other_eq_beg",
+    "text": "年初其他权益工具为 4000 百万元。",
+    "source": "资产负债表 p.41",
+    "structured": { "name": "其他权益工具", "value": 4000, "unit": "百万元", "period": "2024年初" }
+  },
+  {
+    "key": "div_pref",
+    "text": "当年优先股股息为 100 百万元。",
+    "source": "附注 28 p.180",
+    "structured": { "name": "优先股股息", "value": 100, "unit": "百万元", "period": "2024年度" }
+  },
+  {
+    "key": "int_perp",
+    "text": "当年永续债利息为 51 百万元。",
+    "source": "附注 28 p.180",
+    "structured": { "name": "永续债利息", "value": 51, "unit": "百万元", "period": "2024年度" }
+  }
+]

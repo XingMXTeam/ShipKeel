@@ -24,4 +24,4 @@
 
 1. **设计期（ShipKeel）**：在 [选型决策树](../playbook/README.md) 定完范式后，逐条对照 [universal-contracts.md](universal-contracts.md) 把适用项写进新项目的 `tech-design.md` 与 `rubric.json`。
 2. **交付期（ShipProof）**：M4 会把这套清单同步导出为 ShipProof 的 `templates/standards/agent.md`，让每个新 Agent 仓库在 `fh init` 后自动作为验收门禁。
-3. **局部约束不进本目录**：某个业务或脚手架特有的字段名与依赖预算（例如 `countryTimeRef`、`yaml` 单依赖）留在各自脚手架的 `AGENTS.md`（见 [scaffolds/plan-execute/AGENTS.md](../scaffolds/plan-execute/AGENTS.md)）。
+3. **局部约束不进本目录**：某个业务或脚手架特有的字段名与依赖预算（例如 `countryTimeRef`、`yaml` 单依赖）留在各自脚手架的 `AGENTS.md`（见 [plan-execute](../scaffolds/plan-execute/AGENTS.md)、[generate-verify-repair](../scaffolds/generate-verify-repair/AGENTS.md)、[durable-graph](../scaffolds/durable-graph/AGENTS.md)）。

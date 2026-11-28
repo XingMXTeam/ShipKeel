@@ -6,6 +6,8 @@
 
 ### 新增
 
+- **M2 `@shipkeel/generate-verify-repair`**：从 Atoms 抽出的无界面 L1 生成-验证-修复脚手架。固定角色串联、双探针、最多 3 轮修复、失败签名早停、`real / mock / replay`，事件落盘。离线覆盖一次通过、修复后通过、轮次耗尽和无进展提前停。
+- **M3 `@shipkeel/durable-graph`**：从 finance 设计稿补齐的 L3 状态图。LangGraph `MemorySaver`（单测）与本地 SQLite Checkpointer 按 `thread_id` 续跑；升级工程手和写入真值前 `interrupt`；口径与披露值是数据文件；工程手只读并提交提议，经同一条 `save_fact` 校验。离线覆盖缺键返工、对账失败升级、续跑和被 schema 拒绝的提议。
 - **build 域验收（代码判定）**：init 执行后、模型审查前，按 `knowledge/shared/review-rules.md` 的 R1–R5 只读核对平台真实状态（`src/domains/build/acceptance.ts`）
   - 期望值取自知识库楼层表，实际值取自平台；不看执行器自报，也不看计划写了哪些楼层，计划漏楼层同样会被抓到
   - 每条输出 `rule / target / expected / actual / pass`

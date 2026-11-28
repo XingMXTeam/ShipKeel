@@ -9,9 +9,9 @@
 | 级别 | 范式名称 | 谁决定下一步 | 需要跨时间续跑吗 | 典型特征 | 真实案例 | 对应脚手架 |
 |---|---|---|---|---|---|---|
 | **L0** | 增强型 LLM 调用 | 代码（模型只做一次生成/分类） | 否 | 模板拼 Prompt、单次调用、外围是普通软件工程 | [VisualStudio](cases/visual-studio.md) | 文档 + 极简示例（不建重框架） |
-| **L1** | 固定流水线（Workflow） | 代码写死或 YAML 声明 | 否（单次跑完，靠落盘重放） | 阶段可提前枚举、步骤间契约清晰、常被业务调整 | [Atoms](cases/atoms.md)、[gop 投放](cases/campaign-build.md) | `scaffolds/plan-execute`（`pipeline` 引擎）；`scaffolds/generate-verify-repair`（M2） |
+| **L1** | 固定流水线（Workflow） | 代码写死或 YAML 声明 | 否（单次跑完，靠落盘重放） | 阶段可提前枚举、步骤间契约清晰、常被业务调整 | [Atoms](cases/atoms.md)、[gop 投放](cases/campaign-build.md) | [plan-execute `pipeline`](../scaffolds/plan-execute/README.md)；[generate-verify-repair](../scaffolds/generate-verify-repair/README.md)（M2，已交付） |
 | **L2** | 模型出计划 → 代码执行 → 代码验收 | 模型规划一次，之后全由代码执行 | 否（失败可按步骤重试） | 步骤参数动态，但落地是批量、并发、强幂等写入 | [build 活动搭建](cases/campaign-build.md) | [scaffolds/plan-execute](../scaffolds/plan-execute/README.md)（`session` 引擎） |
-| **L3** | 持久状态图 + 人工审批 | 图的条件边（含返工环） | **是**（Checkpointer + `thread_id`） | 含返工环、跨小时/跨天等待外部事件、写前需人工审批 | [finance 财报解析](cases/finance.md)、未来 BD 商家 Agent | `scaffolds/durable-graph`（M3） |
+| **L3** | 持久状态图 + 人工审批 | 图的条件边（含返工环） | **是**（Checkpointer + `thread_id`） | 含返工环、跨小时/跨天等待外部事件、写前需人工审批 | [finance 财报解析](cases/finance.md)、未来 BD 商家 Agent | [durable-graph](../scaffolds/durable-graph/README.md)（M3，已交付） |
 | **L4** | 自主工具循环 | 模型逐步观察并决定下一步 | 视任务时长而定 | 环境高度动态（DOM/终端/风控），无法提前规划完整路径 | 未来浏览器手操 / CUA Agent | 暂缓（待真实项目抽取） |
 
 ## 二、3 步选型决策流

@@ -1,8 +1,10 @@
-# finance 域：财报解析（设计稿 · 未接线）
+# finance 域：财报解析（设计稿 · 未接入 plan-execute）
+
+> 可运行的 L3 起步脚手架在 [scaffolds/durable-graph](../../../scaffolds/durable-graph/README.md)（M3，已交付）。本目录仍是设计蓝图，没有注册进 `scaffolds/plan-execute` 的运行时。
 
 用本仓 session 引擎的形态设计的财报指标解析域。场景：362 页年报 → 查图谱取数 → 结构化事实 → 代码计算 → 与年报自披露值对账。
 
-> **状态：设计稿，尚未注册进运行时。** 本目录是可评审的域包蓝图（spec / schema / executor / review 齐全），但没有注册到 `src/orchestrator.ts` 的 `DOMAIN_META`，运行时路由不到它。接线清单：
+> **状态：设计蓝图，保留作对照。** 本目录没有注册进 `scaffolds/plan-execute` 的 `DOMAIN_META`。M3 没有走下面这份接线清单，可运行实现是 `scaffolds/durable-graph/`。清单只说明当年若要接进 session 引擎还要补什么：
 >
 > 1. 在 `DOMAIN_META` 注册 `finance: { engine: "session", singleSkill: "analyze" }`，并补 `DOMAIN_CONFIGS` 配置
 > 2. 补 `mcp.json`（如需平台类工具；图谱走 REST 可无此项，但域完整性测试要求文件存在）
