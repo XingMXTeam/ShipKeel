@@ -1,0 +1,51 @@
+{
+  "id": "finance-roa-roae",
+  "description": "财务蓝图里的示例口径。数字是为了离线对账凑齐的样例，不是一次真实年报查询的结果。",
+  "unit": "百万元",
+  "percentDigits": 2,
+  "requiredFacts": [
+    "ni_attr",
+    "assets_end",
+    "assets_beg",
+    "eq_end",
+    "eq_beg",
+    "other_eq_end",
+    "other_eq_beg",
+    "div_pref",
+    "int_perp"
+  ],
+  "indicators": [
+    {
+      "id": "ROA",
+      "disclosedKey": "roa",
+      "mismatchHint": "优先怀疑取错行（净利润总数 vs 归母）",
+      "expression": {
+        "op": "pct",
+        "value": {
+          "op": "div",
+          "num": { "op": "fact", "id": "ni_attr" },
+          "den": { "op": "avg", "ids": ["assets_end", "assets_beg"] }
+        }
+      }
+    },
+    {
+      "id": "ROAE",
+      "disclosedKey": "roae",
+      "mismatchHint": "优先怀疑分子未扣股息/利息，或分母未扣其他权益工具",
+      "expression": {
+        "op": "pct",
+        "value": {
+          "op": "div",
+          "num": { "op": "sub", "ids": ["ni_attr", "div_pref", "int_perp"] },
+          "den": {
+            "op": "sub",
+            "args": [
+              { "op": "avg", "ids": ["eq_end", "eq_beg"] },
+              { "op": "avg", "ids": ["other_eq_end", "other_eq_beg"] }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -15,13 +15,13 @@ Design-time: **ShipKeel**. Delivery verification: [**ShipProof**](https://github
 <p>
   <img src="https://img.shields.io/badge/Contracts-C1--C11-22d3ee?style=flat-square" alt="11 universal contracts C1–C11" />
   <img src="https://img.shields.io/badge/Tests-offline-8b5cf6?style=flat-square" alt="Offline tests" />
-  <img src="https://img.shields.io/badge/Milestone-M1-10b981?style=flat-square" alt="Current milestone M1" />
+  <img src="https://img.shields.io/badge/Milestone-M1--M3-10b981?style=flat-square" alt="Milestones M1 through M3 shipped" />
   <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="Apache-2.0" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20.10-43853d?style=flat-square" alt="Node.js 20.10 or newer" />
   <a href="https://github.com/XingMXTeam/ShipKeel/actions/workflows/ci.yml"><img src="https://github.com/XingMXTeam/ShipKeel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
-**English** | [简体中文](./README.zh-CN.md) · [Decision tree](playbook/README.md) · [Contracts C1–C11](contracts/universal-contracts.md) · [L2 scaffold](scaffolds/plan-execute/README.md) · [ShipProof](https://github.com/XingMXTeam/ShipProof)
+**English** | [简体中文](./README.zh-CN.md) · [Decision tree](playbook/README.md) · [Contracts C1–C11](contracts/universal-contracts.md) · [L1 generate-verify-repair](scaffolds/generate-verify-repair/README.md) · [L2 plan-execute](scaffolds/plan-execute/README.md) · [L3 durable-graph](scaffolds/durable-graph/README.md) · [ShipProof](https://github.com/XingMXTeam/ShipProof)
 
 </div>
 
@@ -51,9 +51,9 @@ Always choose the lowest level that solves the problem.
 | Level | Paradigm | Who decides the next step | Real case | Starting scaffold |
 |---|---|---|---|---|
 | **L0** | Augmented LLM call | Code (one-shot generation) | [VisualStudio](playbook/cases/visual-studio.md) (not an agent; do not make it one) | Docs and a minimal example |
-| **L1** | Fixed pipeline | Code or YAML | [Atoms](playbook/cases/atoms.md) · [gop campaigns](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md) (`pipeline` engine). A dedicated `scaffolds/generate-verify-repair/` is **M2, not shipped**. |
+| **L1** | Fixed pipeline | Code or YAML | [Atoms](playbook/cases/atoms.md) · [gop campaigns](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md) (`pipeline` engine) and [scaffolds/generate-verify-repair](scaffolds/generate-verify-repair/README.md) — **shipped** |
 | **L2** | Model plans → code executes → code accepts | The model plans once; code runs in parallel | [build campaign setup](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md) (`session` engine) — **shipped** |
-| **L3** | Durable state graph + human approval | Graph conditional edges + checkpoints | [finance report parsing](playbook/cases/finance.md) (design case) · future BD agent | `scaffolds/durable-graph/` is **M3, not shipped** |
+| **L3** | Durable state graph + human approval | Graph conditional edges + checkpoints | [finance report parsing](playbook/cases/finance.md) · future BD agent | [scaffolds/durable-graph](scaffolds/durable-graph/README.md) — **shipped** |
 | **L4** | Autonomous tool loop | The model observes and decides step by step | Future browser / CUA agent | Deferred, until a real project is extracted |
 
 See the [**decision tree**](playbook/README.md), [**pattern blocks**](playbook/patterns.md), and [**framework choices**](playbook/frameworks.md).
@@ -95,7 +95,8 @@ Requires Node.js 20.10 or newer.
 - Not a runtime you must adopt, and not a shared agent platform.
 - Not [Atoms](playbook/cases/atoms.md), not [VisualStudio](playbook/cases/visual-studio.md), and not the old “multi-domain harness + dual execution engines” product story.
 - Not [ShipProof](https://github.com/XingMXTeam/ShipProof). ShipProof verifies delivery after the keel is set.
-- M2, M3, and L4 are not shipped. The finance case is a design write-up. Do not treat `generate-verify-repair` or `durable-graph` as existing scaffolds.
+- L4 is not shipped. M4 (exporting C1–C11 as a ShipProof standards pack) is not shipped.
+- The finance case write-up is still the design narrative. The runnable L3 starter is [scaffolds/durable-graph](scaffolds/durable-graph/README.md). `generate-verify-repair` and `durable-graph` are scaffolds you copy, not a required shared runtime.
 
 ---
 
@@ -109,7 +110,9 @@ shipkeel/
 ├── playbook/                  # Decision tree, pattern blocks, framework guide, 4 case studies
 ├── contracts/                 # C1–C11 and deterministic checks
 ├── scaffolds/
-│   └── plan-execute/          # @shipkeel/plan-execute (L2 + L1 reference; single runtime dependency: yaml)
+│   ├── plan-execute/          # @shipkeel/plan-execute (L2 + L1 YAML pipeline; runtime dependency: yaml)
+│   ├── generate-verify-repair/ # @shipkeel/generate-verify-repair (L1 generate-verify-repair; no runtime dependency)
+│   └── durable-graph/         # @shipkeel/durable-graph (L3; LangGraph checkpointer, copied by the user)
 ├── .harness/ & .agents/       # ShipProof delivery-verification system and 27 skills
 └── package.json               # npm workspaces root
 ```
@@ -118,10 +121,11 @@ shipkeel/
 
 ## Roadmap
 
-- **M1 (current)**: ShipKeel skeleton, `playbook/` decision tree and four case studies, `contracts/` C1–C11, `scaffolds/plan-execute/` workspace, and full-path verification.
-- **M2 (not shipped)**: Extract a headless L1 generate-verify-repair scaffold from Atoms (`scaffolds/generate-verify-repair/`).
-- **M3 (not shipped)**: Extract the L3 scaffold from the finance design (`scaffolds/durable-graph/`), including checkpointer, interrupt, data-driven metrics, and three-mode offline tests.
+- **M1 (shipped)**: ShipKeel skeleton, `playbook/` decision tree and four case studies, `contracts/` C1–C11, `scaffolds/plan-execute/` workspace, and full-path verification.
+- **M2 (shipped)**: Headless L1 generate-verify-repair scaffold extracted from Atoms (`scaffolds/generate-verify-repair/`).
+- **M3 (shipped)**: L3 scaffold extracted from the finance design (`scaffolds/durable-graph/`), including checkpointer, interrupt, data-driven metrics, and three-mode offline tests.
 - **M4 (not shipped)**: Export C1–C11 as a ShipProof `templates/standards/agent.md` standards pack.
+- **L4 (not shipped)**: Autonomous tool loop, deferred until a real project is extracted.
 
 ---
 

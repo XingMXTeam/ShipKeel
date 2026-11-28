@@ -5,6 +5,8 @@
 - **Language-Agnostic Universal Contracts (`contracts/`)**: Eleven production contracts (C1–C11) with anti-patterns and deterministic verification methods shared across all Agent paradigms and languages.
 - **Per-Paradigm Starter Scaffolds (`scaffolds/`)**:
   - `scaffolds/plan-execute/`: L2 Plan-Execute-Review + L1 YAML declarative pipeline reference implementation with multi-domain Catalog routing (`build`, `qa`, `gop`) and full offline mock demo.
+  - `scaffolds/generate-verify-repair/`: headless L1 generate-verify-repair scaffold extracted from Atoms (M2). No Studio UI.
+  - `scaffolds/durable-graph/`: L3 finance state graph with LangGraph checkpointer, interrupt, data-file metrics, and three-mode offline clients (M3).
 
 ## Users and Roles
 - **Primary users**: Repository owner and engineering team starting new vertical Agents (BD, browser-use, media/video, finance, campaign ops) in independent repositories.
@@ -15,6 +17,5 @@
 - M1 delivers pure Markdown methodology and the migrated L2/L1 reference scaffold; interactive decision-tree UI is out of scope.
 
 ## Open Directions
-- M2: Extract headless L1 generate-verify-repair scaffold from Atoms.
-- M3: Extract and complete L3 durable-graph scaffold (Checkpointer, Interrupt, externalized specs, 3-mode offline testing) from finance.
 - M4: Export universal contracts as ShipProof's `agent.md` standards pack.
+- L4: Autonomous tool loop, deferred until a real project is extracted.

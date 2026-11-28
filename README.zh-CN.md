@@ -15,13 +15,13 @@
 <p>
   <img src="https://img.shields.io/badge/Contracts-C1--C11-22d3ee?style=flat-square" alt="11 条通用契约 C1–C11" />
   <img src="https://img.shields.io/badge/Tests-offline-8b5cf6?style=flat-square" alt="离线测试" />
-  <img src="https://img.shields.io/badge/Milestone-M1-10b981?style=flat-square" alt="当前里程碑 M1" />
+  <img src="https://img.shields.io/badge/Milestone-M1--M3-10b981?style=flat-square" alt="里程碑 M1 至 M3 已交付" />
   <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="Apache-2.0" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20.10-43853d?style=flat-square" alt="需要 Node.js 20.10 或更高版本" />
   <a href="https://github.com/XingMXTeam/ShipKeel/actions/workflows/ci.yml"><img src="https://github.com/XingMXTeam/ShipKeel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
-[English](./README.md) | **简体中文** · [选型决策树](playbook/README.md) · [通用契约 C1–C11](contracts/universal-contracts.md) · [L2 脚手架](scaffolds/plan-execute/README.md) · [ShipProof](https://github.com/XingMXTeam/ShipProof)
+[English](./README.md) | **简体中文** · [选型决策树](playbook/README.md) · [通用契约 C1–C11](contracts/universal-contracts.md) · [L1 生成-验证-修复](scaffolds/generate-verify-repair/README.md) · [L2 plan-execute](scaffolds/plan-execute/README.md) · [L3 durable-graph](scaffolds/durable-graph/README.md) · [ShipProof](https://github.com/XingMXTeam/ShipProof)
 
 </div>
 
@@ -51,9 +51,9 @@ ShipKeel 是**设计期**的工程母版。它**不是**运行时框架。
 | 级别 | 范式 | 谁决定下一步 | 真实案例 | 起步脚手架 |
 |---|---|---|---|---|
 | **L0** | 增强型 LLM 调用 | 代码（单次生成） | [VisualStudio](playbook/cases/visual-studio.md)（不是 Agent，也不该做成 Agent） | 文档 + 极简示例 |
-| **L1** | 固定流水线 | 代码 / YAML | [Atoms](playbook/cases/atoms.md) · [gop 投放](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md)（`pipeline` 引擎）。专用的 `scaffolds/generate-verify-repair/` 是 **M2，未交付**。 |
+| **L1** | 固定流水线 | 代码 / YAML | [Atoms](playbook/cases/atoms.md) · [gop 投放](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md)（`pipeline` 引擎）与 [scaffolds/generate-verify-repair](scaffolds/generate-verify-repair/README.md)——**已交付** |
 | **L2** | 模型出计划 → 代码执行 → 代码验收 | 模型规划一次，代码并发执行 | [build 活动搭建](playbook/cases/campaign-build.md) | [scaffolds/plan-execute](scaffolds/plan-execute/README.md)（`session` 引擎）——**已交付** |
-| **L3** | 持久状态图 + 人工审批 | 图的条件边 + Checkpoint | [finance 财报解析](playbook/cases/finance.md)（设计稿）· 未来 BD Agent | `scaffolds/durable-graph/` 是 **M3，未交付** |
+| **L3** | 持久状态图 + 人工审批 | 图的条件边 + Checkpoint | [finance 财报解析](playbook/cases/finance.md) · 未来 BD Agent | [scaffolds/durable-graph](scaffolds/durable-graph/README.md)——**已交付** |
 | **L4** | 自主工具循环 | 模型逐步观察并决策 | 未来浏览器手操 / CUA Agent | 暂缓，待真实项目抽取 |
 
 详见 [**选型决策树**](playbook/README.md)、[**模式积木**](playbook/patterns.md) 与 [**框架与 SDK 选型**](playbook/frameworks.md)。
@@ -95,7 +95,8 @@ npm run demo            # 启动本地 3 个 mock 服务，演示 L2 三阶段�
 - 不是必须接入的运行时，也不是一套要共享的 Agent 平台。
 - 不是 [Atoms](playbook/cases/atoms.md)，不是 [VisualStudio](playbook/cases/visual-studio.md)，也不是旧的「多域 Harness + 双执行引擎」产品叙事。
 - 不是 [ShipProof](https://github.com/XingMXTeam/ShipProof)。龙骨定完之后，交付验真交给 ShipProof。
-- M2、M3、L4 尚未交付。finance 仍是设计稿。不要把 `generate-verify-repair` 或 `durable-graph` 写成已有脚手架。
+- L4 尚未交付。M4（把 C1–C11 导出为 ShipProof 规范包）尚未交付。
+- finance 案例仍是设计说明。可运行的 L3 起步脚手架是 [scaffolds/durable-graph](scaffolds/durable-graph/README.md)。`generate-verify-repair` 与 `durable-graph` 都是拷进业务仓库的起步脚手架，不是必须共享的运行时。
 
 ---
 
@@ -109,7 +110,9 @@ shipkeel/
 ├── playbook/                  # 五级范式决策树、模式积木、框架选型与 4 份案例拆解
 ├── contracts/                 # 通用契约 C1–C11 与确定性检查细则
 ├── scaffolds/
-│   └── plan-execute/          # @shipkeel/plan-execute（L2 + L1 参考实现，运行时只依赖 yaml）
+│   ├── plan-execute/          # @shipkeel/plan-execute（L2 + L1 YAML 流水线，运行时依赖 yaml）
+│   ├── generate-verify-repair/ # @shipkeel/generate-verify-repair（L1 生成-验证-修复，无运行时依赖）
+│   └── durable-graph/         # @shipkeel/durable-graph（L3，LangGraph Checkpointer，由使用者拷贝）
 ├── .harness/ & .agents/       # ShipProof 交付验真体系与 27 份 Skills
 └── package.json               # npm workspaces 根配置
 ```
@@ -118,10 +121,11 @@ shipkeel/
 
 ## 演进路线
 
-- **M1（当前）**：ShipKeel 骨架、`playbook/` 决策树与 4 份案例拆解、`contracts/` C1–C11、`scaffolds/plan-execute/` workspace 迁移与全链路验真。
-- **M2（未交付）**：从 Atoms 抽取无界面 L1「生成-验证-修复」脚手架（`scaffolds/generate-verify-repair/`）。
-- **M3（未交付）**：从 finance 设计稿抽取 L3 脚手架（`scaffolds/durable-graph/`），补齐 Checkpointer、Interrupt、口径数据化与三模式离线测试。
+- **M1（已交付）**：ShipKeel 骨架、`playbook/` 决策树与 4 份案例拆解、`contracts/` C1–C11、`scaffolds/plan-execute/` workspace 迁移与全链路验真。
+- **M2（已交付）**：从 Atoms 抽取的无界面 L1「生成-验证-修复」脚手架（`scaffolds/generate-verify-repair/`）。
+- **M3（已交付）**：从 finance 设计稿抽取的 L3 脚手架（`scaffolds/durable-graph/`），含 Checkpointer、Interrupt、口径数据化与三模式离线测试。
 - **M4（未交付）**：将 C1–C11 导出为 ShipProof 的 `templates/standards/agent.md` 规范包。
+- **L4（未交付）**：自主工具循环，待真实项目再抽取。
 
 ---
 

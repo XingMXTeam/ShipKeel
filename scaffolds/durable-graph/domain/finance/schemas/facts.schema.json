@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Fact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "value", "unit", "period", "source"],
+  "properties": {
+    "id": { "type": "string", "description": "事实键，如 ni_attr" },
+    "name": { "type": "string", "description": "报表行项目名" },
+    "value": { "type": "number", "description": "数值本身；文本描述里的数不算落盘" },
+    "unit": { "type": "string", "enum": ["百万元", "亿元", "元", "%"] },
+    "period": { "type": "string" },
+    "source": { "type": "string", "description": "出处：章节或附注编号 + 页码" }
+  }
+}

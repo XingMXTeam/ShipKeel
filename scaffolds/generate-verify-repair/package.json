@@ -1,0 +1,29 @@
+{
+  "name": "@shipkeel/generate-verify-repair",
+  "version": "0.1.0",
+  "description": "ShipKeel L1 脚手架：无界面的生成-验证-修复流水线（从 Atoms pipeline 抽取的可拷贝起步实现）",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "gvr": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "tsx src/index.ts --demo",
+    "test": "tsx --test test/*.test.ts",
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "verify": "npm run typecheck && npm test && npm run smoke"
+  },
+  "author": "XingMXTeam",
+  "license": "Apache-2.0"
+}

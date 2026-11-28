@@ -2,7 +2,7 @@
 
 > 仓库：`XingMXTeam/Atoms`（一句话生成可验证的前端应用）
 > 判定级别：**L1（固定流水线）+ 模式积木「生成-验证-修复」**。
-> 对应脚手架：`scaffolds/generate-verify-repair/`（将在 M2 从本案例抽取无界面版）。
+> 对应脚手架：[scaffolds/generate-verify-repair](../../scaffolds/generate-verify-repair/README.md)（M2，已从本案例抽出无界面版）。Atoms 本身的 Studio、浏览器探针和 Gemini/DeepSeek 客户端没有搬进脚手架。
 
 ## 一、架构证据（`src/lib/agents/pipeline.ts`）
 
