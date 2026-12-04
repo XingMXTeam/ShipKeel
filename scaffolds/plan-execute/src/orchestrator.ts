@@ -284,7 +284,11 @@ async function runDomain(
     sections.push(formatAcceptance(acceptance));
   }
   if (review) {
-    const blocked = acceptance?.ran === true && !acceptance.ok;
+    const executionFailed =
+      typeof outcome.execution === "object" &&
+      outcome.execution !== null &&
+      (outcome.execution as { success?: unknown }).success === false;
+    const blocked = (acceptance?.ran === true && !acceptance.ok) || executionFailed;
     sections.push(formatReview(blocked ? { ...review, ok: false } : review));
   } else {
     sections.push(outcome.summary);
@@ -319,27 +323,31 @@ export async function routeSkill(
   const domainDir = getDomainDir(domainName);
   const brainPath = join(domainDir, "brain.md");
   const brain = readFileSync(brainPath, "utf-8");
-  const config = DOMAIN_CONFIGS[domainName];
-
-  const result = await invokeSession(
-    {
-      systemPrompt: brain,
-      userMessage: userPrompt,
-      mcpConfigPath: ctx.mcpConfigPath,
-    },
-    ctx,
-    "brain",
-    options.llm ? { llm: options.llm } : {},
-  );
-
-  const parsed = extractJson(result.output) as { skill?: string } | null;
-  const skill = parsed?.skill ?? "";
   const validSkills = DOMAIN_CONFIGS[domainName]?.validSkills ?? [];
-  if (!validSkills.includes(skill)) {
-    logError(`[brain] 非法 skill "${skill}"，可用: ${validSkills.join(", ")}`);
-    return validSkills[0] ?? "query";
+  const safeFallback = validSkills.includes("query") ? "query" : (validSkills[0] ?? "query");
+
+  try {
+    const result = await invokeSession(
+      {
+        systemPrompt: brain,
+        userMessage: userPrompt,
+        mcpConfigPath: ctx.mcpConfigPath,
+      },
+      ctx,
+      "brain",
+      options.llm ? { llm: options.llm } : {},
+    );
+
+    const parsed = extractJson(result.output) as { skill?: string } | null;
+    const skill = parsed?.skill ?? "";
+    if (validSkills.includes(skill)) {
+      return skill;
+    }
+    logError(`[brain] 非法 skill "${skill}"，可用: ${validSkills.join(", ")}，兜底 ${safeFallback}`);
+  } catch (err) {
+    logError(`[brain] 路由失败，兜底 ${safeFallback}:`, (err as Error).message);
   }
-  return skill;
+  return safeFallback;
 }
 
 /**

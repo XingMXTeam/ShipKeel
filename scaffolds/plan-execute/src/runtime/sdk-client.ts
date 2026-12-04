@@ -49,7 +49,8 @@ export async function invokeSession(
     const tools = await collectTools(pool);
     logDebug(`[session:${label}] 可用工具 ${tools.length} 个`);
 
-    const allowed = req.allowedTools?.length ? new Set(req.allowedTools) : undefined;
+    // 显式传入 allowedTools（包含空数组 []）即启用白名单硬拦截，避免 [] fail-open
+    const allowed = req.allowedTools !== undefined ? new Set(req.allowedTools) : undefined;
     const usableTools = allowed
       ? tools.filter((t) => allowed.has(t.name))
       : tools;

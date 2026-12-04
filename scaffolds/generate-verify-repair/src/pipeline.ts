@@ -143,6 +143,9 @@ export async function runPipeline(options: RunPipelineOptions): Promise<Pipeline
         probe,
         filesSha256,
       });
+      if (currentFiles && sawReplayFallback) {
+        throw new Error(REPLAY_ABORT);
+      }
 
       const unverified = qaResult.verdicts
         .filter((item) => item.verdict === "unverified")
@@ -225,6 +228,9 @@ export async function runPipeline(options: RunPipelineOptions): Promise<Pipeline
         currentFiles: files,
         fixInstruction,
       });
+      if (currentFiles && sawReplayFallback) {
+        throw new Error(REPLAY_ABORT);
+      }
       files = mergeFileDelta(files, repair.files);
       summary = repair.summary;
       persist({

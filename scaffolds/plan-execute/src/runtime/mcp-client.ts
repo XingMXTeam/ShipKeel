@@ -36,6 +36,7 @@ class McpHttpClient {
   private sessionId?: string;
   private idCounter = 0;
   private initialized = false;
+  private initPromise?: Promise<void>;
 
   constructor(
     readonly serverName: string,
@@ -44,29 +45,38 @@ class McpHttpClient {
     private readonly timeoutMs = 60_000,
   ) {}
 
-  /** 建立会话。初始化前会清掉旧 sessionId，避免失效会话头导致 404。 */
+  /** 建立会话（single-flight：并发重建复用同一个进行中的初始化请求，避免互相清空 sessionId）。 */
   async initialize(): Promise<void> {
-    this.sessionId = undefined;
-    this.initialized = false;
-    log(`[mcp:${this.serverName}] initializing → ${this.url}`);
+    if (this.initPromise) return this.initPromise;
+    const pending = (async () => {
+      this.sessionId = undefined;
+      this.initialized = false;
+      log(`[mcp:${this.serverName}] initializing → ${this.url}`);
 
-    const res = await this.rpc("initialize", {
-      protocolVersion: PROTOCOL_VERSION,
-      capabilities: {},
-      clientInfo: { name: "domain-agent-harness", version: "0.1.0" },
-    });
+      const res = await this.rpc("initialize", {
+        protocolVersion: PROTOCOL_VERSION,
+        capabilities: {},
+        clientInfo: { name: "domain-agent-harness", version: "0.1.0" },
+      });
 
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new Error(
-        `[mcp:${this.serverName}] initialize failed: ${res.status} ${body.slice(0, 200)}`,
-      );
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(
+          `[mcp:${this.serverName}] initialize failed: ${res.status} ${body.slice(0, 200)}`,
+        );
+      }
+
+      this.sessionId = res.headers.get("mcp-session-id") ?? undefined;
+      await this.notify("notifications/initialized");
+      this.initialized = true;
+      log(`[mcp:${this.serverName}] initialized, session=${this.sessionId ?? "(none)"}`);
+    })();
+    this.initPromise = pending;
+    try {
+      await pending;
+    } finally {
+      if (this.initPromise === pending) this.initPromise = undefined;
     }
-
-    this.sessionId = res.headers.get("mcp-session-id") ?? undefined;
-    await this.notify("notifications/initialized");
-    this.initialized = true;
-    log(`[mcp:${this.serverName}] initialized, session=${this.sessionId ?? "(none)"}`);
   }
 
   /** 列出服务端提供的工具 */
@@ -87,6 +97,20 @@ class McpHttpClient {
   /** 调用工具，失败时重试并重建会话 */
   async callTool(name: string, args: Record<string, unknown>): Promise<McpCallResult> {
     for (let attempt = 0; attempt <= CALL_MAX_RETRIES; attempt++) {
+      if (!this.initialized) {
+        try {
+          await this.initialize();
+        } catch (initErr) {
+          if (attempt < CALL_MAX_RETRIES) {
+            await sleep(CALL_BASE_DELAY_MS * 2 ** attempt);
+            continue;
+          }
+          return {
+            success: false,
+            error: `initialize error: ${(initErr as Error).message}`,
+          };
+        }
+      }
       let res: Response;
       try {
         res = await this.rpc("tools/call", { name, arguments: args });

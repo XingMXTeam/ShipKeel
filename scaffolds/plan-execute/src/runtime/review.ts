@@ -6,14 +6,15 @@
  *
  * Review 与执行解耦：它只看结果，不复用执行路径，因此不会因为执行失败而失效。
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { RunContext } from "../types.js";
 import { getDomainDir } from "./paths.js";
 import { invokeSession } from "./sdk-client.js";
 import type { LlmClient } from "./llm.js";
 import { extractJson } from "./pipeline-engine.js";
-import { log, logWarn } from "./log.js";
+import { loadPromptFile } from "./prompt-file.js";
+import { logWarn } from "./log.js";
 
 export interface ReviewIssue {
   level: "error" | "warning" | "info";
@@ -57,7 +58,7 @@ export async function runReview(
     return undefined;
   }
 
-  const systemPrompt = readFileSync(reviewPath, "utf-8");
+  const prompt = loadPromptFile(reviewPath);
   const payload =
     typeof executionResult === "string"
       ? executionResult
@@ -65,9 +66,12 @@ export async function runReview(
 
   const result = await invokeSession(
     {
-      systemPrompt,
+      systemPrompt: prompt.body,
       userMessage: `以下是执行阶段的结果，请审查：\n\n${payload}`,
       mcpConfigPath: ctx.mcpConfigPath,
+      // 审查员默认只读（零工具）；若 review.md frontmatter 显式声明只读工具白名单则按白名单放行
+      allowedTools: prompt.allowedTools ?? [],
+      ...(prompt.maxTurns ? { maxTurns: prompt.maxTurns } : {}),
     },
     ctx,
     "review",

@@ -34,9 +34,11 @@ export async function parallelMap<T, R>(
 
   const results = new Array<ParallelOutcome<R>>(tasks.length);
   let cursor = 0;
+  let aborted = false;
 
   async function worker(): Promise<void> {
     for (;;) {
+      if (aborted) return;
       const index = cursor++;
       if (index >= tasks.length) return;
       const task = tasks[index]!;
@@ -47,10 +49,7 @@ export async function parallelMap<T, R>(
         const message = err instanceof Error ? err.message : String(err);
         results[index] = { index, ok: false, error: message };
         if (!continueOnError) {
-          // 中止：把剩余任务标记为未执行
-          for (let i = index + 1; i < tasks.length; i++) {
-            results[i] = { index: i, ok: false, error: "aborted" };
-          }
+          aborted = true;
           return;
         }
       }
@@ -59,6 +58,14 @@ export async function parallelMap<T, R>(
 
   const workers = Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker());
   await Promise.all(workers);
+
+  if (aborted) {
+    for (let i = 0; i < tasks.length; i++) {
+      if (results[i] === undefined) {
+        results[i] = { index: i, ok: false, error: "aborted" };
+      }
+    }
+  }
   return results;
 }
 

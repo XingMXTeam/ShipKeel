@@ -229,4 +229,33 @@ describe("generate-verify-repair pipeline", () => {
     );
     assert.equal(existsSync(join(runsRoot, "replay-abort", "snapshot.json")), false);
   });
+
+  it("V11: 增量修改在修复循环(engineer-repair)跌进回放降级时，也必须中止保存", async () => {
+    const tape = createReplayProvider([
+      {
+        stage: "engineer-repair",
+        body: { files: [{ path: "src/app.txt", content: "replay-overwrite\n" }], summary: "回放修复" },
+      },
+    ]);
+    const primary = createMockProvider((input) => {
+      if (input.stage === "planner" || input.stage === "architect") return baseStages("")[input.stage];
+      if (input.stage === "engineer") {
+        return { files: [{ path: "src/app.txt", content: "/* STATIC_ERROR */" }], summary: "坏" };
+      }
+      if (input.stage === "qa") return qaPass(input);
+      throw new Error("repair upstream unavailable");
+    });
+    const runsRoot = runs();
+    await assert.rejects(
+      () => runPipeline({
+        provider: withReplayFallback(primary, tape),
+        prompt: "edit",
+        runId: "replay-abort-repair",
+        runsRoot,
+        currentFiles: [{ path: "src/app.txt", content: "keep\n" }],
+      }),
+      /中止保存/,
+    );
+    assert.equal(existsSync(join(runsRoot, "replay-abort-repair", "snapshot.json")), false);
+  });
 });

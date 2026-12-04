@@ -84,21 +84,24 @@ async function runInit(
   const domainDir = getDomainDir(domainName);
   const schemaPath = join(domainDir, "schemas", "plan.schema.json");
 
-  try {
-    const { readFileSync } = await import("node:fs");
+  const { existsSync, readFileSync } = await import("node:fs");
+  if (existsSync(schemaPath)) {
     const schema = JSON.parse(readFileSync(schemaPath, "utf-8")) as Record<string, unknown>;
     const check = validate(plan, schema);
     if (!check.valid) {
       throw new Error(`plan.json 不符合 schema:\n${check.errors.join("\n")}`);
     }
-  } catch (err) {
-    if (err instanceof SyntaxError) throw err;
-    const e = err as Error;
-    if (!e.message.includes("不符合 schema")) throw e;
-    logWarn(`[domain:${domainName}] ${e.message}`);
   }
 
-  const { executor } = await import("../domains/build/executor.js");
+  const executorModule =
+    domainName === "qa"
+      ? await import("../domains/qa/executor.js")
+      : domainName === "build"
+        ? await import("../domains/build/executor.js")
+        : (() => {
+            throw new Error(`域 ${domainName} 未注册 init 执行器`);
+          })();
+  const { executor } = executorModule;
   const execution = (await executor.execute(plan as never, ctx)) as ExecutionResult;
   log(`[domain:${domainName}] skill ${skill} 执行完成`);
   const failed = execution.items.filter((item) => !item.ok);
@@ -141,22 +144,28 @@ async function runFix(
 ): Promise<DomainSkillOutcome> {
   const { ToolRunner } = await import("./tool-runner.js");
   const actions = extractActions(payload);
+  const items: Array<{ step: string; target: string; ok: boolean; error?: string }> = [];
   const runner = await ToolRunner.open(ctx);
   try {
     for (const action of actions) {
       log(`[fix] 执行 ${action.tool}`);
       try {
         await runner.call(action.tool, action.args);
+        items.push({ step: "fix", target: action.tool, ok: true });
       } catch (err) {
-        logError(`[fix] ${action.tool} 失败: ${(err as Error).message}`);
+        const message = (err as Error).message;
+        logError(`[fix] ${action.tool} 失败: ${message}`);
+        items.push({ step: "fix", target: action.tool, ok: false, error: message });
       }
     }
   } finally {
     await runner.close();
   }
-  log(`[domain:fix] skill ${skill} 执行完成（${actions.length} 个动作）`);
-  const summary = `修复动作 ${actions.length} 个已执行`;
-  return { summary, execution: { success: true, items: actions, summary } };
+  const failed = items.filter((item) => !item.ok).length;
+  const success = failed === 0;
+  log(`[domain:fix] skill ${skill} 执行完成（${actions.length - failed}/${actions.length} 成功）`);
+  const summary = `修复动作 ${actions.length - failed}/${actions.length} 成功`;
+  return { summary, execution: { success, items, summary } };
 }
 
 interface FixAction {

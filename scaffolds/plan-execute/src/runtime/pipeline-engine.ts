@@ -146,11 +146,20 @@ async function runPipeline(
     const id = prefix + stepId(step);
     const key = step.output ?? stepId(step);
 
-    if (step.when !== undefined && !isTruthy(resolveValue(step.when, scope))) {
-      env.state.skip(id);
-      env.ctx.trace.event("pipeline.skip", { step: id, when: step.when });
-      log(`[pipeline] 跳过 ${id}（when 为假）`);
-      continue;
+    if (step.when !== undefined) {
+      let shouldRun: boolean;
+      try {
+        shouldRun = isTruthy(resolveValue(step.when, scope));
+      } catch (err) {
+        env.state.fail(id, (err as Error).message);
+        throw err;
+      }
+      if (!shouldRun) {
+        env.state.skip(id);
+        env.ctx.trace.event("pipeline.skip", { step: id, when: step.when });
+        log(`[pipeline] 跳过 ${id}（when 为假）`);
+        continue;
+      }
     }
 
     const value = step.foreach
@@ -172,7 +181,13 @@ async function runForeach(
 ): Promise<unknown[]> {
   env.state.start(id);
   const expr = hasExpression(step.foreach) ? step.foreach! : `\${${step.foreach}}`;
-  const source = resolveValue(expr, scope);
+  let source: unknown;
+  try {
+    source = resolveValue(expr, scope);
+  } catch (err) {
+    env.state.fail(id, (err as Error).message);
+    throw err;
+  }
   if (!Array.isArray(source)) {
     const msg = `步骤 ${id} 的 foreach 没有解析成数组: ${step.foreach}`;
     env.state.fail(id, msg);
